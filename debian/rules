@@ -1,0 +1,65 @@
+#!/usr/bin/make -f
+#
+# A binary repack, not a source build. zellij is Rust, and building it from
+# source would mean vendoring its entire crate graph; upstream publishes a
+# statically linked musl binary per architecture, so this packages that.
+#
+# Two things here differ from the obvious approach and both are deliberate:
+#
+#  * NOTHING IS DOWNLOADED AT BUILD TIME. The upstream archives arrive as the
+#    orig tarballs, fetched beforehand by uscan via debian/watch. A rules file
+#    that wgets from the network cannot build in an isolated chroot, cannot be
+#    reproduced later if upstream retags, and gives the build no opportunity
+#    to verify what it got.
+#
+#  * THE CHECKSUM IS CHECKED. debian/upstream/checksums carries the sha256
+#    upstream publishes. Note that upstream's published sum is of the BINARY
+#    INSIDE the archive, not of the archive itself - the .sha256sum file names
+#    target/<triple>/release/zellij - so it is verified after extraction.
+
+include /usr/share/dpkg/architecture.mk
+
+%:
+	dh $@
+
+override_dh_auto_configure:
+
+override_dh_auto_build:
+	# Verify the extracted binary against upstream's published checksum.
+	grep " zellij$$" debian/upstream/checksums | sha256sum --check --strict -
+	# Completions come from the binary itself rather than being hand-written,
+	# so they cannot drift from the shipped version.
+	mkdir -p debian/generated
+	for shell in bash zsh fish; do \
+	    ./zellij setup --generate-completion $$shell > debian/generated/zellij.$$shell; \
+	done
+
+override_dh_auto_install:
+	install -D -m 0755 zellij debian/zellij/usr/bin/zellij
+	install -D -m 0644 share/applications/dev.zellij.Zellij.desktop \
+	    debian/zellij/usr/share/applications/dev.zellij.Zellij.desktop
+	install -D -m 0644 share/metainfo/dev.zellij.Zellij.metainfo.xml \
+	    debian/zellij/usr/share/metainfo/dev.zellij.Zellij.metainfo.xml
+	for size in 128x128 256x256 512x512; do \
+	    install -D -m 0644 share/icons/hicolor/$$size/apps/dev.zellij.Zellij.png \
+	        debian/zellij/usr/share/icons/hicolor/$$size/apps/dev.zellij.Zellij.png; \
+	done
+	install -D -m 0644 debian/generated/zellij.bash \
+	    debian/zellij/usr/share/bash-completion/completions/zellij
+	install -D -m 0644 debian/generated/zellij.zsh \
+	    debian/zellij/usr/share/zsh/vendor-completions/_zellij
+	install -D -m 0644 debian/generated/zellij.fish \
+	    debian/zellij/usr/share/fish/vendor_completions.d/zellij.fish
+
+override_dh_auto_test:
+
+override_dh_auto_clean:
+	rm -rf debian/generated
+
+# Statically linked against musl: there is nothing dynamic to scan, and
+# leaving dh_shlibdeps enabled would leave ${shlibs:Depends} unresolved.
+override_dh_shlibdeps:
+
+# Upstream ships it stripped already; running strip on a static musl binary
+# buys nothing and risks it.
+override_dh_strip:

@@ -1,0 +1,3 @@
+# The upstream "source" here is a release binary archive, so there is nothing
+# to repack and no need to warn about missing source.
+extend-diff-ignore = "^(zellij|share/.*)$"

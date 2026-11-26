@@ -1,0 +1,11 @@
+version=4
+# Upstream publishes prebuilt binaries, so the "orig" tarball is a release
+# asset rather than a source archive. The desktop files arrive as a component
+# tarball so both stay pristine.
+opts="filenamemangle=s%.*/v?(\d\S*)/zellij-x86_64-unknown-linux-musl\.tar\.gz%zellij-$1.tar.gz%" \
+  https://github.com/zellij-org/zellij/releases \
+  (?:.*?/)?v?(\d[\d.]*)/zellij-x86_64-unknown-linux-musl\.tar\.gz debian uupdate
+
+opts="component=desktop,filenamemangle=s%.*/v?(\d\S*)/zellij-desktop-files\.tar\.gz%zellij-desktop-$1.tar.gz%" \
+  https://github.com/zellij-org/zellij/releases \
+  (?:.*?/)?v?(\d[\d.]*)/zellij-desktop-files\.tar\.gz debian uupdate

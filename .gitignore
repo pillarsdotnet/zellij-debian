@@ -1,0 +1,14 @@
+# Upstream payload, fetched by uscan rather than committed. Keeping a
+# prebuilt binary in git would make the repository the source of truth for
+# something upstream already publishes and checksums.
+/zellij
+/share/
+
+# debhelper build products
+/debian/.debhelper/
+/debian/debhelper-build-stamp
+/debian/files
+/debian/generated/
+/debian/zellij/
+/debian/*.substvars
+/debian/*.debhelper.log
