@@ -1,0 +1,34 @@
+# Statically linked against musl ON PURPOSE: it is what upstream publishes, and
+# it is why this package declares no library dependencies. Building it
+# dynamically would mean building from source, which for a Rust program of this
+# size means vendoring a very large crate graph.
+zellij: statically-linked-binary [usr/bin/zellij]
+
+# AND THAT STATIC LINK CARRIES A TLS STACK, which is the one override here that
+# costs something, so it is worth being exact rather than reassuring. Measured
+# in the 0.46.1 binary: libcurl is in there - the string lintian matches is "A
+# libcurl function was given a bad argument", among a dozen others - and so is
+# OpenSSL 3.5.4. They come with zellij's web client and server. A security
+# update to Debian's libcurl4 or libssl3 therefore does NOT reach this package;
+# a new upstream release does, and nothing else.
+#
+# Upstream also publishes "zellij-no-web-*" builds, which are the same program
+# without that feature and so without the embedded HTTP and TLS. Packaging
+# those instead would remove this override and this exposure, at the cost of
+# the web feature. It is a decision about what the package is for, not a lint
+# silencer, so it is not made quietly here.
+zellij: embedded-library curl [usr/bin/zellij]
+
+# Not going to Debian, so there is no ITP bug for a first upload to close.
+zellij: initial-upload-closes-no-bugs
+
+# Upstream ships no manual page, and this packaging does not generate one.
+# help2man alone will not do: zellij dispatches to subcommands - setup, attach,
+# kill-session, run, edit, action and the rest - and help2man renders only the
+# top-level help, so the page would describe almost none of the program. That
+# is the same finding recorded in the jujutsu package here, which needed
+# debian/make-manpage.sh to walk the subcommands. Porting that is a change to
+# what this package ships rather than part of making it build, so it stays a
+# separate decision; "zellij --help" and the shell completions this package
+# does ship cover the gap meanwhile.
+zellij: no-manual-page [usr/bin/zellij]
