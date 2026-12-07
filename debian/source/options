@@ -1,3 +1,6 @@
-# The upstream "source" here is a release binary archive, so there is nothing
-# to repack and no need to warn about missing source.
-extend-diff-ignore = "^(zellij|share/.*)$"
+# The upstream "source" here is a pair of release binaries and an archive of
+# desktop files, so there is nothing to repack and no need to warn about
+# missing source. Both binaries are listed: the orig tarball carries one per
+# architecture, renamed, because each upstream archive holds a single bare
+# file called "zellij" and they would otherwise collide.
+extend-diff-ignore = "^(zellij-x86_64|zellij-aarch64|share/.*)$"

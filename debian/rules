@@ -7,10 +7,11 @@
 # Two things here differ from the obvious approach and both are deliberate:
 #
 #  * NOTHING IS DOWNLOADED AT BUILD TIME. The upstream archives arrive as the
-#    orig tarballs, fetched beforehand by uscan via debian/watch. A rules file
-#    that wgets from the network cannot build in an isolated chroot, cannot be
-#    reproduced later if upstream retags, and gives the build no opportunity
-#    to verify what it got.
+#    orig tarball, fetched and verified beforehand by debian/orig-source.sh -
+#    not by uscan, which could not do it; the long note in that script says
+#    why. A rules file that wgets from the network cannot build in an isolated
+#    chroot, cannot be reproduced later if upstream retags, and gives the
+#    build no opportunity to verify what it got.
 #
 #  * THE CHECKSUM IS CHECKED. debian/upstream/checksums carries the sha256
 #    upstream publishes. Note that upstream's published sum is of the BINARY
@@ -18,6 +19,15 @@
 #    target/<triple>/release/zellij - so it is verified after extraction.
 
 include /usr/share/dpkg/architecture.mk
+include /usr/share/dpkg/pkg-info.mk
+
+# Upstream names its assets by LLVM target triple, not by Debian
+# architecture, and each archive holds a single bare file called "zellij" - so
+# the orig tarball carries them renamed and this picks the right one. Same
+# arrangement as the viu package in this estate.
+UPSTREAM_BINARY_amd64 = zellij-x86_64
+UPSTREAM_BINARY_arm64 = zellij-aarch64
+UPSTREAM_BINARY = $(UPSTREAM_BINARY_$(DEB_HOST_ARCH))
 
 %:
 	dh $@
@@ -25,17 +35,27 @@ include /usr/share/dpkg/architecture.mk
 override_dh_auto_configure:
 
 override_dh_auto_build:
-	# Verify the extracted binary against upstream's published checksum.
-	grep " zellij$$" debian/upstream/checksums | sha256sum --check --strict -
-	# Completions come from the binary itself rather than being hand-written,
-	# so they cannot drift from the shipped version.
+	# Fail clearly on an architecture this packaging has no upstream binary
+	# for, rather than installing nothing and producing an empty package.
+	test -n "$(UPSTREAM_BINARY)" || \
+	    { echo "no upstream binary known for $(DEB_HOST_ARCH)" >&2; exit 1; }
+	# Verify the extracted binary against upstream's published checksum,
+	# before it is run or installed.
+	grep " $(UPSTREAM_BINARY)$$" debian/upstream/checksums | sha256sum --check --strict -
 	mkdir -p debian/generated
+	install -m 0755 "$(UPSTREAM_BINARY)" debian/generated/zellij
+	# Completions come from the binary itself rather than being hand-written,
+	# so they cannot drift from the shipped version. The cost is that this
+	# step runs the binary, so it works on a native build and would need an
+	# emulator to cross-build - acceptable here, where every host is amd64 and
+	# the arm64 binary is packaged on arm64 or not at all.
 	for shell in bash zsh fish; do \
-	    ./zellij setup --generate-completion $$shell > debian/generated/zellij.$$shell; \
+	    ./debian/generated/zellij setup --generate-completion $$shell \
+	        > debian/generated/zellij.$$shell; \
 	done
 
 override_dh_auto_install:
-	install -D -m 0755 zellij debian/zellij/usr/bin/zellij
+	install -D -m 0755 debian/generated/zellij debian/zellij/usr/bin/zellij
 	install -D -m 0644 share/applications/dev.zellij.Zellij.desktop \
 	    debian/zellij/usr/share/applications/dev.zellij.Zellij.desktop
 	install -D -m 0644 share/metainfo/dev.zellij.Zellij.metainfo.xml \
@@ -52,6 +72,12 @@ override_dh_auto_install:
 	    debian/zellij/usr/share/fish/vendor_completions.d/zellij.fish
 
 override_dh_auto_test:
+	# Prove the packaged binary actually runs on this architecture, which a
+	# checksum does not tell you. Skipped when the build is not native, since
+	# then it cannot be executed.
+	if [ "$(DEB_BUILD_ARCH)" = "$(DEB_HOST_ARCH)" ]; then \
+	    ./debian/generated/zellij --version; \
+	fi
 
 override_dh_auto_clean:
 	rm -rf debian/generated

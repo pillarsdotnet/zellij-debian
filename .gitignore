@@ -1,8 +1,14 @@
-# Upstream payload, fetched by uscan rather than committed. Keeping a
-# prebuilt binary in git would make the repository the source of truth for
-# something upstream already publishes and checksums.
-/zellij
+# Upstream payload, fetched by debian/orig-source.sh rather than committed.
+# Keeping a prebuilt binary in git would make the repository the source of
+# truth for something upstream already publishes and checksums.
+/zellij-x86_64
+/zellij-aarch64
 /share/
+# And the name upstream's own archive member carries. Nothing here produces a
+# bare "zellij" any more, but unpacking an upstream release by hand in this
+# directory does, and it is 84 MB - "git add -A" staged exactly that once, the
+# first time this entry was dropped.
+/zellij
 
 # debhelper build products
 /debian/.debhelper/
