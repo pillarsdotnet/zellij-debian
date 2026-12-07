@@ -4,6 +4,7 @@ Priority: optional
 Maintainer: Robert August Vincent II <pillarsdotnet@gmail.com>
 Build-Depends:
  debhelper-compat (= 13),
+ help2man,
 Standards-Version: 4.7.0
 Homepage: https://github.com/zellij-org/zellij
 Rules-Requires-Root: no

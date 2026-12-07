@@ -21,14 +21,3 @@ zellij: embedded-library curl [usr/bin/zellij]
 
 # Not going to Debian, so there is no ITP bug for a first upload to close.
 zellij: initial-upload-closes-no-bugs
-
-# Upstream ships no manual page, and this packaging does not generate one.
-# help2man alone will not do: zellij dispatches to subcommands - setup, attach,
-# kill-session, run, edit, action and the rest - and help2man renders only the
-# top-level help, so the page would describe almost none of the program. That
-# is the same finding recorded in the jujutsu package here, which needed
-# debian/make-manpage.sh to walk the subcommands. Porting that is a change to
-# what this package ships rather than part of making it build, so it stays a
-# separate decision; "zellij --help" and the shell completions this package
-# does ship cover the gap meanwhile.
-zellij: no-manual-page [usr/bin/zellij]

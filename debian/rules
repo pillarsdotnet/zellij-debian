@@ -53,9 +53,19 @@ override_dh_auto_build:
 	    ./debian/generated/zellij setup --generate-completion $$shell \
 	        > debian/generated/zellij.$$shell; \
 	done
+	# A manual page covering all 21 subcommands, generated from the binary for
+	# the same reason as the completions. See debian/make-manpage.sh for why
+	# help2man alone will not do for a dispatcher, and for what the page
+	# deliberately leaves out. That script is byte-identical to the one in
+	# atuin-debian, so a fix to either belongs in both.
+	./debian/make-manpage.sh ./debian/generated/zellij \
+	    "$(DEB_VERSION_UPSTREAM)" debian/generated/zellij.1 \
+	    "terminal workspace and multiplexer"
 
 override_dh_auto_install:
 	install -D -m 0755 debian/generated/zellij debian/zellij/usr/bin/zellij
+	install -D -m 0644 debian/generated/zellij.1 \
+	    debian/zellij/usr/share/man/man1/zellij.1
 	install -D -m 0644 share/applications/dev.zellij.Zellij.desktop \
 	    debian/zellij/usr/share/applications/dev.zellij.Zellij.desktop
 	install -D -m 0644 share/metainfo/dev.zellij.Zellij.metainfo.xml \
