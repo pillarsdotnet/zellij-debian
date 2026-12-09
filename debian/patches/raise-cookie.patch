@@ -1,0 +1,37 @@
+Description: Raise the cookie crate to 0.18.3 for CVE-2026-140014
+ zellij 0.46.1 locks cookie 0.18.1, which carries CVE-2026-140014 (MEDIUM),
+ fixed in 0.18.3. The publish-gate scan in .forgejo/build-check reads the
+ crate list out of the built binary and refuses it.
+ .
+ THIS IS THE FIRST FINDING THE AUDIT DATA PRODUCED, and it is the point of
+ having it. Until this package was built from source with cargo auditable, the
+ binary carried no crate list, "trivy rootfs" reported zero
+ language-specific files, and a vulnerable dependency scanned as clean. The
+ crate has not changed; only our ability to see it has.
+ .
+ 0.18.3 is a patch release of the same minor, so Cargo.toml needs no edit and
+ nothing else in the tree resolves differently: the whole change is one
+ version and one checksum in Cargo.lock, generated with
+ "cargo update -p cookie --precise 0.18.3" rather than edited, so the checksum
+ is the one the registry serves. The other 330 locked crates are untouched.
+ .
+ cookie reaches zellij transitively, through its web-client dependencies,
+ rather than being named in any of its own manifests. That is why the fix
+ belongs in the lock file.
+Forwarded: not-needed
+Last-Update: 2026-12-09
+---
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -905,9 +905,9 @@
+ 
+ [[package]]
+ name = "cookie"
+-version = "0.18.1"
++version = "0.18.3"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "4ddef33a339a91ea89fb53151bd0a4689cfce27055c291dfa69945475d22c747"
++checksum = "d55f2d6c30eeec7d5c6f98bd4395d4abb1895629eab97ee6522d340623615f8a"
+ dependencies = [
+  "percent-encoding",
+  "time",

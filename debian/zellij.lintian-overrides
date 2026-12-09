@@ -1,22 +1,19 @@
-# Statically linked against musl ON PURPOSE: it is what upstream publishes, and
-# it is why this package declares no library dependencies. Building it
-# dynamically would mean building from source, which for a Rust program of this
-# size means vendoring a very large crate graph.
-zellij: statically-linked-binary [usr/bin/zellij]
+# The statically-linked-binary override is gone: this is built from source
+# against glibc now, not a repack of upstream's static musl binary.
 
-# AND THAT STATIC LINK CARRIES A TLS STACK, which is the one override here that
-# costs something, so it is worth being exact rather than reassuring. Measured
-# in the 0.46.1 binary: libcurl is in there - the string lintian matches is "A
-# libcurl function was given a bad argument", among a dozen others - and so is
-# OpenSSL 3.5.4. They come with zellij's web client and server. A security
-# update to Debian's libcurl4 or libssl3 therefore does NOT reach this package;
-# a new upstream release does, and nothing else.
+# THE EMBEDDED TLS STACK IS KEPT AS AN OVERRIDE UNTIL IT IS MEASURED ON A
+# SOURCE BUILD, rather than dropped on the assumption that building from
+# source fixed it. What the repack shipped was exact and costly: libcurl and
+# OpenSSL 3.5.4 were inside upstream's binary, pulled in by zellij's web
+# client and server, so a security update to Debian's libcurl4 or libssl3
+# did NOT reach this package - only a new upstream release did.
 #
-# Upstream also publishes "zellij-no-web-*" builds, which are the same program
-# without that feature and so without the embedded HTTP and TLS. Packaging
-# those instead would remove this override and this exposure, at the cost of
-# the web feature. It is a decision about what the package is for, not a lint
-# silencer, so it is not made quietly here.
+# A glibc source build MAY link those from the system instead, in which case
+# the exposure genuinely goes away, ${shlibs:Depends} names them and this
+# override becomes dead. Or the crates may vendor their own copies anyway, in
+# which case it does not. Which of the two happened is a question for
+# lintian's output on a real build, not for a comment, so this stays until
+# that is read.
 zellij: embedded-library curl [usr/bin/zellij]
 
 # Not going to Debian, so there is no ITP bug for a first upload to close.

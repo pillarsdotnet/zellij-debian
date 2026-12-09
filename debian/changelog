@@ -1,3 +1,22 @@
+zellij (0.46.1-2) unstable; urgency=medium
+
+  * Build from source with cargo-auditable instead of repacking
+    upstream's binary, so the vulnerability scan has a crate list to
+    read.
+  * Take the Rust toolchain from Ubuntu's rust-toolchain staging PPA
+    rather than fetching it from static.rust-lang.org, so every build
+    requisite is an apt package from a repository this estate already
+    references, and the binary links dynamically against the series'
+    own libraries.
+  * Raise the cookie crate to 0.18.3 for CVE-2026-140014 (MEDIUM), which
+    upstream's Cargo.lock pins at 0.18.1. This is the first finding the
+    audit data produced and the reason for having it: while this package
+    repacked upstream's binary, the scan read no crate list at all and a
+    vulnerable dependency scanned as clean. See
+    debian/patches/raise-cookie.patch.
+
+ -- Robert August Vincent II <pillarsdotnet@gmail.com>  Wed, 09 Dec 2026 10:53:15 -0500
+
 zellij (0.46.1-1) unstable; urgency=medium
 
   * Independent packaging of the upstream musl release binary.

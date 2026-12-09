@@ -1,6 +1,14 @@
-# The upstream "source" here is a pair of release binaries and an archive of
-# desktop files, so there is nothing to repack and no need to warn about
-# missing source. Both binaries are listed: the orig tarball carries one per
-# architecture, renamed, because each upstream archive holds a single bare
-# file called "zellij" and they would otherwise collide.
-extend-diff-ignore = "^(zellij-x86_64|zellij-aarch64|share/.*)$"
+# Top-level files only, as in the sibling Rust packages here. What this used to
+# ignore no longer exists: the upstream source is a clone at a pinned commit
+# rather than a pair of renamed release binaries, so zellij-x86_64 and
+# zellij-aarch64 are gone, and share/ is off the list too because
+# debian/orig-source.sh lays upstream's desktop-file tree INTO the orig
+# tarball, which makes it part of the source rather than a local change to it.
+extend-diff-ignore = "^[^/]*$"
+
+# NOTE THAT THIS COVERS Cargo.lock, which debian/patches now modifies. The
+# patch is the mechanism and works regardless - dpkg-source applies
+# debian/patches whatever this says - but the ignore is broad enough that an
+# UNPATCHED edit to a top-level file would pass silently rather than being
+# reported as an unrepresented change. If a second top-level file ever needs
+# changing, patch it rather than editing it in place.
