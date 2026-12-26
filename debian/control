@@ -35,8 +35,8 @@ Build-Depends:
 Standards-Version: 4.7.4
 Homepage: https://github.com/zellij-org/zellij
 Rules-Requires-Root: no
-Vcs-Git: https://forgejo.bobbalisa.org/pillarsdotnet/zellij-debian.git
-Vcs-Browser: https://forgejo.bobbalisa.org/pillarsdotnet/zellij-debian
+Vcs-Git: https://github.com/pillarsdotnet/zellij-debian.git
+Vcs-Browser: https://github.com/pillarsdotnet/zellij-debian
 
 Package: zellij
 Architecture: amd64 arm64
